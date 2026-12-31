@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from agent_platform.main import app
 from agent_platform.modules.agent_registry.router import get_registry_service
+from agent_platform.infrastructure.database.session import get_session
 from agent_platform.modules.identity.dependencies import current_user
 
 NOW = datetime.now(UTC)
@@ -65,8 +66,14 @@ class FakeRegistryService:
         return record
 
 
+class FakeRoleSession:
+    async def scalars(self, statement):
+        return SimpleNamespace(all=lambda: ["developer"])
+
+
 def _authenticated_client() -> TestClient:
     app.dependency_overrides[get_registry_service] = lambda: FakeRegistryService()
+    app.dependency_overrides[get_session] = lambda: FakeRoleSession()
     app.dependency_overrides[current_user] = lambda: SimpleNamespace(
         id=uuid4(), email="developer@example.com", display_name="Developer", is_active=True
     )
@@ -102,6 +109,7 @@ def test_get_agent_returns_definition_snapshot():
 
 def test_registry_requires_authenticated_user():
     app.dependency_overrides[get_registry_service] = lambda: FakeRegistryService()
+    app.dependency_overrides[get_session] = lambda: FakeRoleSession()
     app.dependency_overrides.pop(current_user, None)
     with TestClient(app) as client:
         response = client.get("/api/v1/agents")

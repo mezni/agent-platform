@@ -1,22 +1,23 @@
 import secrets
 from uuid import UUID
 
-from agent_platform.core.database import get_db_session
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from agent_platform.modules.identity.dependencies import CurrentUser, SessionDep
 from agent_platform.modules.identity.models import ApiKey, User
 from agent_platform.modules.identity.permissions import require_permission
 from agent_platform.modules.identity.role_service import (
     InvalidRoleError,
+    LastPlatformAdminError,
+    RoleNotAssignedError,
+    RoleService,
     UserNotFoundError,
-    UserRoleService,
 )
+from agent_platform.modules.identity.roles import Permission
 from agent_platform.modules.identity.schemas import (
-    ApiKeyCreatedResponse,
     ApiKeyCreateRequest,
+    ApiKeyCreatedResponse,
     ApiKeyResponse,
     AssignRoleRequest,
     LoginRequest,
@@ -96,74 +97,66 @@ async def verify_api_key(
 @router.get(
     "/users/{user_id}/roles",
     response_model=UserRolesResponse,
-    dependencies=[Depends(require_permission("identity:roles:read"))],
+    dependencies=[Depends(require_permission(Permission.IDENTITY_ROLES_READ))],
 )
-async def get_user_roles_endpoint(
-    user_id: UUID,
-    session: AsyncSession = Depends(get_db_session),
-):
-    service = UserRoleService(session)
-    roles = await service.list_roles(user_id)
-
+async def get_user_roles_endpoint(user_id: UUID, session: SessionDep) -> UserRolesResponse:
+    try:
+        roles = await RoleService(session).get_user_roles(user_id)
+    except UserNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
     return UserRolesResponse(user_id=user_id, roles=roles)
 
 
 @router.post(
     "/users/{user_id}/roles",
     response_model=RoleResponse,
-    status_code=status.HTTP_200_OK,
-    dependencies=[Depends(require_permission("identity:roles:assign"))],
+    dependencies=[Depends(require_permission(Permission.IDENTITY_ROLES_ASSIGN))],
 )
 async def assign_user_role(
     user_id: UUID,
     payload: AssignRoleRequest,
     current_user: CurrentUser,
-    session: AsyncSession = Depends(get_db_session),
-):
-    service = UserRoleService(session)
-
+    session: SessionDep,
+) -> RoleResponse:
     try:
-        roles = await service.assign_role(
+        roles = await RoleService(session).assign_role(
             user_id=user_id,
             role=payload.role,
             assigned_by=current_user.id,
         )
+        await session.commit()
     except InvalidRoleError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=str(exc),
-        ) from exc
+        await session.rollback()
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except UserNotFoundError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(exc),
-        ) from exc
-
-    return RoleResponse(
-        user_id=user_id,
-        role=payload.role,
-        roles=roles,
-    )
+        await session.rollback()
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return RoleResponse(user_id=user_id, role=payload.role, roles=roles)
 
 
 @router.delete(
     "/users/{user_id}/roles/{role}",
     response_model=UserRolesResponse,
-    dependencies=[Depends(require_permission("identity:roles:revoke"))],
+    dependencies=[Depends(require_permission(Permission.IDENTITY_ROLES_REVOKE))],
 )
 async def revoke_user_role(
     user_id: UUID,
     role: str,
-    session: AsyncSession = Depends(get_db_session),
-):
-    service = UserRoleService(session)
-
+    session: SessionDep,
+) -> UserRolesResponse:
     try:
-        roles = await service.revoke_role(user_id, role)
+        roles = await RoleService(session).revoke_role(user_id, role)
+        await session.commit()
     except InvalidRoleError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=str(exc),
-        ) from exc
-
+        await session.rollback()
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except UserNotFoundError as exc:
+        await session.rollback()
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except RoleNotAssignedError as exc:
+        await session.rollback()
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except LastPlatformAdminError as exc:
+        await session.rollback()
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     return UserRolesResponse(user_id=user_id, roles=roles)

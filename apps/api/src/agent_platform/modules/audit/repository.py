@@ -42,6 +42,8 @@ class AuditRepository:
         *,
         limit: int = 100,
     ) -> list[AuditEventModel]:
+        if not 1 <= limit <= 500:
+            raise ValueError("limit must be between 1 and 500")
         statement = (
             select(AuditEventModel)
             .where(AuditEventModel.actor_id == actor_id)
@@ -59,6 +61,8 @@ class AuditRepository:
         *,
         limit: int = 100,
     ) -> list[AuditEventModel]:
+        if not 1 <= limit <= 500:
+            raise ValueError("limit must be between 1 and 500")
         statement = (
             select(AuditEventModel)
             .where(
@@ -75,11 +79,16 @@ class AuditRepository:
     async def list_by_correlation(
         self,
         correlation_id: UUID,
+        *,
+        limit: int = 500,
     ) -> list[AuditEventModel]:
+        if not 1 <= limit <= 500:
+            raise ValueError("limit must be between 1 and 500")
         statement = (
             select(AuditEventModel)
             .where(AuditEventModel.correlation_id == correlation_id)
             .order_by(AuditEventModel.occurred_at.asc())
+            .limit(limit)
         )
 
         result = await self.session.scalars(statement)

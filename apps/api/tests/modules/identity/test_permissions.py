@@ -1,3 +1,5 @@
+import pytest
+
 from agent_platform.modules.identity.permissions import (
     get_user_permissions,
     has_all_permissions,
@@ -76,3 +78,4 @@ def test_has_any_permission():
             Permission.AGENT_ARCHIVE,
         ],
     )
+

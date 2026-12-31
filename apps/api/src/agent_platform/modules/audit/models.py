@@ -2,8 +2,8 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from agent_platform.database import Base  # Align with your existing Base location
-from sqlalchemy import DateTime, Index, String, func
+from agent_platform.infrastructure.database.base import Base
+from sqlalchemy import DateTime, Index, String, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
@@ -88,6 +88,7 @@ class AuditEventModel(Base):
         JSONB,
         nullable=False,
         default=dict,
+        server_default=text("'{}'::jsonb"),
     )
 
     created_at: Mapped[datetime] = mapped_column(

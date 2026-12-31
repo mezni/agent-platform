@@ -120,3 +120,9 @@ Authenticated discovery endpoints are available under `/api/v1/agents`. See [REG
 The Agent Registry now follows the flat module layout used by Identity. REG-06
 adds publish, deprecate, and archive lifecycle operations. See
 `docs/agent-registry/REG-06-lifecycle-management.md`.
+
+## RBAC and audit foundation
+
+The API enforces current database-backed roles on protected Agent Registry and Identity operations. New users receive the `developer` role. See [RBAC overview](docs/security/rbac-overview.md) and [role management](docs/security/role-management.md).
+
+The audit module currently provides an immutable event domain model and PostgreSQL persistence/repository. Automatic event emission and an audit read API are not yet wired; see [audit event persistence](docs/security/audit-events.md).

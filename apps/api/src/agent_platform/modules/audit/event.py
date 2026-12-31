@@ -1,5 +1,8 @@
+from collections.abc import Mapping
+from copy import deepcopy
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from types import MappingProxyType
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -34,7 +37,7 @@ class AuditEvent:
     source: str | None = None
     ip_address: str | None = None
 
-    metadata: dict[str, Any] = field(default_factory=dict)
+    metadata: Mapping[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if self.occurred_at.tzinfo is None:
@@ -48,3 +51,4 @@ class AuditEvent:
 
         if self.resource_id == "":
             raise ValueError("resource_id cannot be empty")
+        object.__setattr__(self, "metadata", MappingProxyType(deepcopy(dict(self.metadata))))

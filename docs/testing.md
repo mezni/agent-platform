@@ -3,7 +3,7 @@
 ## API tests
 
 ```bash
-uv run --project apps/api pytest apps/api/tests
+uv run --project apps/api pytest apps/api/tests -v
 uv run --project apps/api ruff check apps/api
 ```
 
@@ -25,4 +25,14 @@ uv run --project apps/api alembic -c apps/api/alembic.ini current
 uv run --project apps/api alembic -c apps/api/alembic.ini downgrade base
 ```
 
-The initial migration is expected to leave the database without application tables, apart from Alembic's version table.
+The current migration head creates the application tables described in [database documentation](database.md). Avoid `downgrade base` against a database containing data unless a destructive reset is intentional.
+
+## Focused module tests
+
+```bash
+uv run --project apps/api pytest apps/api/tests/modules/identity -v
+uv run --project apps/api pytest apps/api/tests/modules/agent_registry -v
+uv run --project apps/api pytest apps/api/tests/modules/audit -v
+```
+
+Tests that exercise PostgreSQL persistence require the Compose PostgreSQL service and the API development dependencies.

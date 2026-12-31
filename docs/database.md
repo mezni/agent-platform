@@ -5,7 +5,7 @@
 - PostgreSQL is the relational database.
 - SQLAlchemy 2 asynchronous engine and `asyncpg` driver are used by the API.
 - Alembic is the only schema migration mechanism.
-- The initial migration is intentionally empty: no business tables are introduced yet.
+- Alembic owns the current identity, agent-registry, role, and audit-event schemas.
 - Runtime and migration database roles will be separated before production use.
 - Row-Level Security (RLS) will be introduced with tenant-owned tables and tested before multi-tenant features are enabled.
 
@@ -52,3 +52,12 @@ When adding ORM models, import their modules in `apps/api/migrations/env.py` bef
 - Set tenant context transaction-locally and enforce RLS policies.
 - Keep production credentials in a secret manager, not `.env`.
 - Add backup, restore and migration rollback procedures.
+
+## Current application tables
+
+- `users`, `user_credentials`, `api_keys`: local identity and API-key authentication.
+- `user_roles`: global RBAC assignments.
+- `agents`, `agent_versions`: agent registry and immutable definition snapshots.
+- `audit_events`: append-oriented audit records with JSONB metadata.
+
+Audit actor IDs intentionally do not reference `users`, preserving historical audit rows when an account is deleted.

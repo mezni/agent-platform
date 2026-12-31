@@ -5,7 +5,7 @@ from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from agent_platform.infrastructure.database.base import Base
-from agent_platform.modules.agent_registry import models as agent_registry_models  # noqa: F401
+from agent_platform.modules.agent_registry import models as agent_registry_models  # noqa: F401\nfrom agent_platform.modules.audit import models as audit_models  # noqa: F401
 
 # Import model modules so Alembic can discover their metadata.
 from agent_platform.modules.identity import models as identity_models  # noqa: F401

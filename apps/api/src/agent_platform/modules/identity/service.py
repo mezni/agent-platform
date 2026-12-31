@@ -24,6 +24,8 @@ async def register(
     user = User(email=normalized, display_name=display_name.strip())
     user.credential = UserCredential(password_hash=hash_password(password))
     session.add(user)
+    # SQLAlchemy applies the UUID default during flush; flush before using user.id.
+    await session.flush()
     session.add(
         UserRole(
             user_id=user.id,
