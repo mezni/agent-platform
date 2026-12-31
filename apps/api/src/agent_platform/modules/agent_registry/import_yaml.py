@@ -5,8 +5,9 @@ import asyncio
 from pathlib import Path
 
 from agent_platform.infrastructure.database.session import SessionFactory, dispose_engine
-from agent_platform.modules.agent_registry.application.service import AgentRegistryService
-from agent_platform.modules.agent_registry.application.yaml_importer import import_agent_definitions
+from agent_platform.modules.agent_registry import models as _agent_registry_models  # noqa: F401
+from agent_platform.modules.agent_registry.service import AgentRegistryService
+from agent_platform.modules.agent_registry.yaml_importer import import_agent_definitions
 
 # Import model modules so all tables are registered in the shared SQLAlchemy metadata.
 from agent_platform.modules.identity import models as _identity_models  # noqa: F401

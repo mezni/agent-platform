@@ -5,7 +5,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from agent_platform.modules.agent_registry.domain.enums import (
+from agent_platform.modules.agent_registry.enums import (
     AgentStatus,
     HookEvent,
     RuntimeType,

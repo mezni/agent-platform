@@ -9,3 +9,5 @@
 | REG-05 | Authenticated REST API and discovery | [REG-05](REG-05-rest-api-discovery.md) |
 
 The YAML file is the authoring contract. Validated definitions are persisted as JSONB snapshots. Published versions are immutable and are the only versions exposed by discovery endpoints.
+
+- [REG-06 — Lifecycle management](REG-06-lifecycle-management.md)

@@ -114,3 +114,9 @@ See [REG-04 documentation](docs/agent-registry/REG-04-yaml-registration.md) for 
 ## Agent Registry REST API (REG-05)
 
 Authenticated discovery endpoints are available under `/api/v1/agents`. See [REG-05 documentation](docs/agent-registry/REG-05-rest-api-discovery.md). Only published agents and versions are returned.
+
+## Agent Registry — REG-06
+
+The Agent Registry now follows the flat module layout used by Identity. REG-06
+adds publish, deprecate, and archive lifecycle operations. See
+`docs/agent-registry/REG-06-lifecycle-management.md`.

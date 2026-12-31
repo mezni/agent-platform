@@ -3,7 +3,7 @@ from __future__ import annotations
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from agent_platform.modules.agent_registry.infrastructure.models import (
+from agent_platform.modules.agent_registry.models import (
     AgentRecord,
     AgentVersionRecord,
 )

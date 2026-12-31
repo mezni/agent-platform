@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from agent_platform.infrastructure.database.session import dispose_engine
-from agent_platform.modules.agent_registry.presentation.router import (
+from agent_platform.modules.agent_registry.router import (
     router as agent_registry_router,
 )
 from agent_platform.modules.identity.router import router as identity_router

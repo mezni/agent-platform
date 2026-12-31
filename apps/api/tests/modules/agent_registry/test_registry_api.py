@@ -5,7 +5,7 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 
 from agent_platform.main import app
-from agent_platform.modules.agent_registry.presentation.router import get_registry_service
+from agent_platform.modules.agent_registry.router import get_registry_service
 from agent_platform.modules.identity.dependencies import current_user
 
 NOW = datetime.now(UTC)

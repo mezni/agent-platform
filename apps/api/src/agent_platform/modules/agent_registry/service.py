@@ -7,18 +7,16 @@ from uuid import UUID
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from agent_platform.modules.agent_registry.application.errors import (
+from agent_platform.modules.agent_registry.definition import AgentDefinition
+from agent_platform.modules.agent_registry.errors import (
     AgentAlreadyExistsError,
     AgentNotFoundError,
     AgentVersionAlreadyExistsError,
     AgentVersionNotFoundError,
+    InvalidAgentLifecycleTransitionError,
 )
-from agent_platform.modules.agent_registry.domain.definition import AgentDefinition
-from agent_platform.modules.agent_registry.infrastructure.models import (
-    AgentRecord,
-    AgentVersionRecord,
-)
-from agent_platform.modules.agent_registry.infrastructure.repository import (
+from agent_platform.modules.agent_registry.models import AgentRecord, AgentVersionRecord
+from agent_platform.modules.agent_registry.repository import (
     SqlAlchemyAgentRegistryRepository,
 )
 
@@ -153,6 +151,59 @@ class AgentRegistryService:
         if record is None:
             raise AgentVersionNotFoundError(f"version '{version}' was not found for agent '{slug}'")
         return record
+
+    async def publish_version(
+        self, slug: str, version: str, *, published_by: UUID | None = None
+    ) -> AgentVersionRecord:
+        """Publish a draft version without changing its definition snapshot."""
+        from datetime import UTC, datetime
+
+        agent = await self.get_agent(slug)
+        record = await self.get_version(slug, version)
+        if agent.status == "archived":
+            raise InvalidAgentLifecycleTransitionError(
+                "an archived agent cannot publish a new version"
+            )
+        if record.status != "draft":
+            raise InvalidAgentLifecycleTransitionError(
+                f"only draft versions can be published (current status: {record.status})"
+            )
+        record.status = "published"
+        record.published_at = datetime.now(UTC)
+        agent.status = "published"
+        try:
+            await self._session.commit()
+        except Exception:
+            await self._session.rollback()
+            raise
+        await self._session.refresh(record)
+        return record
+
+    async def deprecate_agent(self, slug: str) -> AgentRecord:
+        agent = await self.get_agent(slug)
+        if agent.status != "published":
+            raise InvalidAgentLifecycleTransitionError(
+                f"only published agents can be deprecated (current status: {agent.status})"
+            )
+        agent.status = "deprecated"
+        await self._session.commit()
+        await self._session.refresh(agent)
+        return agent
+
+    async def archive_agent(self, slug: str) -> AgentRecord:
+        agent = await self.get_agent(slug)
+        if agent.status != "deprecated":
+            raise InvalidAgentLifecycleTransitionError(
+                f"only deprecated agents can be archived (current status: {agent.status})"
+            )
+        agent.status = "archived"
+        versions = await self._repository.list_versions(agent.id)
+        for version in versions:
+            if version.status in {"draft", "published", "deprecated"}:
+                version.status = "archived"
+        await self._session.commit()
+        await self._session.refresh(agent)
+        return agent
 
     @staticmethod
     def _make_version(

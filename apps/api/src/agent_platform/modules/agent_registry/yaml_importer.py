@@ -9,14 +9,14 @@ from typing import Protocol
 import yaml
 from pydantic import ValidationError
 
-from agent_platform.modules.agent_registry.application.errors import (
+from agent_platform.modules.agent_registry.definition import AgentDefinition
+from agent_platform.modules.agent_registry.errors import (
     AgentAlreadyExistsError,
     AgentNotFoundError,
     AgentVersionAlreadyExistsError,
     AgentVersionNotFoundError,
 )
-from agent_platform.modules.agent_registry.application.yaml_loader import load_agent_yaml
-from agent_platform.modules.agent_registry.domain.definition import AgentDefinition
+from agent_platform.modules.agent_registry.yaml_loader import load_agent_yaml
 
 
 class RegistryService(Protocol):

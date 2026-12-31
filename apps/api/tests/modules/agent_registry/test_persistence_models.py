@@ -1,7 +1,7 @@
 from sqlalchemy import UniqueConstraint
 
 from agent_platform.infrastructure.database.base import Base
-from agent_platform.modules.agent_registry.infrastructure.models import (
+from agent_platform.modules.agent_registry.models import (
     AgentRecord,
     AgentVersionRecord,
 )

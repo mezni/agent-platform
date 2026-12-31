@@ -3,11 +3,11 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from agent_platform.modules.agent_registry.application.yaml_loader import (
+from agent_platform.modules.agent_registry.enums import AgentStatus
+from agent_platform.modules.agent_registry.yaml_loader import (
     load_agent_yaml,
     parse_agent_yaml,
 )
-from agent_platform.modules.agent_registry.domain.enums import AgentStatus
 
 PROJECT_ROOT = Path(__file__).resolve().parents[5]
 

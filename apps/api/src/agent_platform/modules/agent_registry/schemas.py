@@ -50,3 +50,8 @@ class AgentDetailResponse(AgentCatalogItem):
 class AgentVersionsResponse(BaseModel):
     agent: str
     items: list[AgentVersionResponse]
+
+
+class AgentLifecycleResponse(BaseModel):
+    slug: str
+    status: str

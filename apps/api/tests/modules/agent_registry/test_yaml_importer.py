@@ -5,11 +5,11 @@ from pathlib import Path
 
 import pytest
 
-from agent_platform.modules.agent_registry.application.errors import (
+from agent_platform.modules.agent_registry.errors import (
     AgentNotFoundError,
     AgentVersionNotFoundError,
 )
-from agent_platform.modules.agent_registry.application.yaml_importer import import_agent_definitions
+from agent_platform.modules.agent_registry.yaml_importer import import_agent_definitions
 
 VALID_YAML = """\
 schema_version: "1.0"

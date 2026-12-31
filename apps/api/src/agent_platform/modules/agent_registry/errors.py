@@ -16,3 +16,7 @@ class AgentVersionAlreadyExistsError(AgentRegistryError):
 
 class AgentVersionNotFoundError(AgentRegistryError):
     """Raised when an agent version cannot be found."""
+
+
+class InvalidAgentLifecycleTransitionError(AgentRegistryError):
+    """Raised when an agent or version lifecycle transition is not allowed."""

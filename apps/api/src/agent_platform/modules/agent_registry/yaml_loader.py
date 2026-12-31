@@ -5,7 +5,7 @@ import yaml
 from yaml.constructor import ConstructorError
 from yaml.nodes import MappingNode
 
-from agent_platform.modules.agent_registry.domain.definition import AgentDefinition
+from agent_platform.modules.agent_registry.definition import AgentDefinition
 
 
 class DuplicateKeySafeLoader(yaml.SafeLoader):

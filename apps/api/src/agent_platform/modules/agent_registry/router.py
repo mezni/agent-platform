@@ -6,18 +6,20 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from agent_platform.infrastructure.database.session import get_session
-from agent_platform.modules.agent_registry.application.errors import (
+from agent_platform.modules.agent_registry.errors import (
     AgentNotFoundError,
     AgentVersionNotFoundError,
+    InvalidAgentLifecycleTransitionError,
 )
-from agent_platform.modules.agent_registry.application.service import AgentRegistryService
-from agent_platform.modules.agent_registry.presentation.schemas import (
+from agent_platform.modules.agent_registry.schemas import (
     AgentCatalogItem,
     AgentDetailResponse,
+    AgentLifecycleResponse,
     AgentListResponse,
     AgentVersionResponse,
     AgentVersionsResponse,
 )
+from agent_platform.modules.agent_registry.service import AgentRegistryService
 from agent_platform.modules.identity.dependencies import CurrentUser
 
 router = APIRouter(prefix="/agents", tags=["Agent Registry"])
@@ -128,3 +130,49 @@ async def get_agent_version(
     except (AgentNotFoundError, AgentVersionNotFoundError) as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return AgentVersionResponse.model_validate(record)
+
+
+@router.post("/{slug}/versions/{version}/publish", response_model=AgentVersionResponse)
+async def publish_agent_version(
+    slug: str,
+    version: str,
+    user: CurrentUser,
+    service: RegistryServiceDep,
+) -> AgentVersionResponse:
+    try:
+        record = await service.publish_version(slug, version, published_by=user.id)
+    except (AgentNotFoundError, AgentVersionNotFoundError) as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except InvalidAgentLifecycleTransitionError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return AgentVersionResponse.model_validate(record)
+
+
+@router.post("/{slug}/deprecate", response_model=AgentLifecycleResponse)
+async def deprecate_agent(
+    slug: str,
+    user: CurrentUser,
+    service: RegistryServiceDep,
+) -> AgentLifecycleResponse:
+    try:
+        agent = await service.deprecate_agent(slug)
+    except AgentNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except InvalidAgentLifecycleTransitionError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return AgentLifecycleResponse(slug=agent.slug, status=agent.status)
+
+
+@router.post("/{slug}/archive", response_model=AgentLifecycleResponse)
+async def archive_agent(
+    slug: str,
+    user: CurrentUser,
+    service: RegistryServiceDep,
+) -> AgentLifecycleResponse:
+    try:
+        agent = await service.archive_agent(slug)
+    except AgentNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except InvalidAgentLifecycleTransitionError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return AgentLifecycleResponse(slug=agent.slug, status=agent.status)

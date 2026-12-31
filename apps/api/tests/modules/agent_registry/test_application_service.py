@@ -1,9 +1,9 @@
 from pathlib import Path
 from uuid import uuid4
 
-from agent_platform.modules.agent_registry.application.service import AgentRegistryService
-from agent_platform.modules.agent_registry.application.yaml_loader import load_agent_yaml
-from agent_platform.modules.agent_registry.domain.definition import AgentDefinition
+from agent_platform.modules.agent_registry.definition import AgentDefinition
+from agent_platform.modules.agent_registry.service import AgentRegistryService
+from agent_platform.modules.agent_registry.yaml_loader import load_agent_yaml
 
 
 def _definition() -> AgentDefinition:
