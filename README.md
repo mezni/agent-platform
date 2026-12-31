@@ -1,65 +1,67 @@
 # Agent Platform
 
-Initial monorepo foundation for the enterprise agent platform.
+Enterprise platform for defining, publishing, executing and monitoring enterprise agents.
 
-## Current scope
+## Stack
 
-- FastAPI API with `GET /health`.
-- React + TypeScript + Vite portal shell.
-- Dark navy sidebar and light workspace canvas.
-- API and portal tests.
-- Docker Compose local startup.
-- Architecture and development documentation in `docs/`.
-
-The portal's workspace area is intentionally empty. Navigation entries are visual placeholders and do not represent implemented features.
+- API: Python 3.12, FastAPI, Pydantic Settings
+- Data: PostgreSQL 16, SQLAlchemy 2 async, Alembic
+- Python dependency management: uv
+- Portal: React 19, TypeScript, Vite, Lucide
+- Containers: Docker Compose
 
 ## Prerequisites
 
 - Python 3.12+
-- [uv](https://docs.astral.sh/uv/)
+- uv
 - Node.js 22+ and npm
-- Docker (optional)
+- Docker Compose (optional, required for local PostgreSQL)
 
-## Local installation
+## Setup
 
 ```bash
 cp .env.example .env
 uv sync
-cd apps/portal
-npm install
-cd ../..
+cd apps/portal && npm install && cd ../..
 ```
 
-## Run locally
+## Start database
 
-Terminal 1 — API:
+```bash
+docker compose up -d postgres
+```
+
+## Apply migrations
+
+```bash
+uv run --project apps/api alembic -c apps/api/alembic.ini upgrade head
+```
+
+## Run API
 
 ```bash
 uv run --project apps/api uvicorn agent_platform.main:app --reload --app-dir apps/api/src
 ```
 
-Terminal 2 — portal:
+- API: http://localhost:8000
+- Health: http://localhost:8000/health
+- Swagger: http://localhost:8000/docs
+
+## Run portal
 
 ```bash
 cd apps/portal
 npm run dev
 ```
 
-URLs:
+Portal: http://localhost:5173
 
-- Portal: http://localhost:5173
-- API health: http://localhost:8000/health
-- OpenAPI: http://localhost:8000/docs
-
-## Tests and quality checks
+## Tests
 
 ```bash
 uv run --project apps/api pytest apps/api/tests
 uv run --project apps/api ruff check apps/api
-cd apps/portal
-npm test
-npm run typecheck
-npm run build
+cd apps/portal && npm run typecheck && npm run build
 ```
 
 ## Docker
@@ -68,14 +70,6 @@ npm run build
 docker compose up --build
 ```
 
-- Portal: http://localhost:5173
-- API: http://localhost:8000/health
+## Documentation
 
-## Git
-
-```bash
-git init
-git switch -c feature/01-project-foundation
-git add .
-git commit -m "feat(platform): initialize API and portal shell"
-```
+See [`docs/README.md`](docs/README.md).

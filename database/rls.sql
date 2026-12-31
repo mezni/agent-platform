@@ -1,0 +1,2 @@
+-- Row-Level Security policies are intentionally not created yet.
+-- Add tenant-scoped policies alongside the first tenant-owned tables.

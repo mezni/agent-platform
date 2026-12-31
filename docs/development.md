@@ -1,48 +1,45 @@
-# Development Guide
+# Development
 
 ## Requirements
 
-Python 3.12+, uv, Node.js 22+, npm. Docker is optional.
+- Python 3.12+
+- `uv`
+- Node.js 22+ and npm
+- Docker Engine and Docker Compose plugin (for PostgreSQL)
 
 ## Setup
-
-From the repository root:
 
 ```bash
 cp .env.example .env
 uv sync
-cd apps/portal && npm install
+cd apps/portal && npm install && cd ../..
 ```
 
-## Run the API
+## Run API
 
 ```bash
 uv run --project apps/api uvicorn agent_platform.main:app --reload --app-dir apps/api/src
 ```
 
-## Run the portal
+API docs: http://localhost:8000/docs
+
+## Run portal
 
 ```bash
 cd apps/portal
 npm run dev
 ```
 
-## Environment
+Portal: http://localhost:5173
 
-Copy `.env.example` to `.env`. Pydantic Settings reads environment variables and the local `.env` file. Do not commit `.env`.
-
-## Docker
+## Start PostgreSQL
 
 ```bash
-docker compose up --build
+docker compose up -d postgres
 ```
 
-## Git workflow
-
-Use one feature branch per implementation increment. Keep commits focused and use conventional commit messages, for example:
+## Apply migrations
 
 ```bash
-git switch -c feature/01-project-foundation
-git add .
-git commit -m "feat(platform): initialize API and portal shell"
+uv run --project apps/api alembic -c apps/api/alembic.ini upgrade head
 ```

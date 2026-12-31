@@ -1,38 +1,22 @@
-# Architecture — Initial Foundation
-
-## Scope
-
-This increment establishes the monorepo, an HTTP API and a portal shell. It deliberately does not introduce persistence, identity, agent execution, messaging or cloud infrastructure.
+# Initial architecture
 
 ## Applications
 
-### API (`apps/api`)
+- `apps/api`: FastAPI HTTP API and application composition root.
+- `apps/portal`: React + TypeScript workspace shell.
+- `database`: database role, RLS and development seed placeholders.
 
-- FastAPI application entry point.
-- Typed configuration through Pydantic Settings.
-- CORS configuration sourced from environment settings.
-- `GET /health` for process-level application availability.
-- Pytest and Ruff quality checks.
+## Backend boundaries
 
-The health endpoint does not yet verify dependencies such as PostgreSQL, queues or external services.
+- `main.py` composes the HTTP application and lifecycle.
+- `settings.py` owns typed environment configuration.
+- `infrastructure/database` owns SQLAlchemy engine, declarative metadata and sessions.
+- Future business modules belong under `agent_platform/modules/<module>` and should expose services rather than repositories across module boundaries.
 
-### Portal (`apps/portal`)
+## Database foundation
 
-- React and TypeScript application.
-- Persistent dark navy navigation sidebar.
-- Light workspace canvas.
-- Responsive compact sidebar behavior on narrow screens.
-- Navigation items are placeholders; no feature routes are implemented.
+PostgreSQL is the development database. SQLAlchemy 2 asynchronous sessions use `asyncpg`. Alembic owns schema versioning. No business tables are created in this increment.
 
-## Architectural direction
+## Portal
 
-The target architecture is a modular monolith for the control-plane API, with separate worker, publisher and MCP gateway applications introduced in later increments. Domain modules will expose services as their application boundary; repositories will remain private to their owning module.
-
-## Current exclusions
-
-- Database and migrations.
-- Authentication, authorization and tenant isolation.
-- Agent manifests and registry.
-- Worker runtime and sandbox.
-- Approvals, policies, audit and event streaming.
-- Production deployment and observability.
+The portal starts with a dark navy sidebar and a light workspace. The workspace content area is intentionally empty for incremental feature delivery.

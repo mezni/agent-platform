@@ -1,0 +1,4 @@
+-- Foundation placeholder. Run with a privileged migration administrator.
+-- Runtime and migration roles will be separated when the first application
+-- schema and tenant isolation policies are introduced.
+-- Do not grant BYPASSRLS to the future runtime role.

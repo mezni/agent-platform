@@ -1,1 +1,1 @@
-"""Agent Platform API."""
+"""Agent Platform API package."""
