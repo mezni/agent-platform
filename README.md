@@ -109,3 +109,8 @@ uv run --project apps/api python -m agent_platform.modules.agent_registry.applic
 ```
 
 See [REG-04 documentation](docs/agent-registry/REG-04-yaml-registration.md) for import and idempotency rules.
+
+
+## Agent Registry REST API (REG-05)
+
+Authenticated discovery endpoints are available under `/api/v1/agents`. See [REG-05 documentation](docs/agent-registry/REG-05-rest-api-discovery.md). Only published agents and versions are returned.

@@ -101,8 +101,43 @@ class AgentRegistryService:
             raise AgentNotFoundError(f"agent '{slug}' was not found")
         return agent
 
-    async def list_agents(self, *, status: str | None = None) -> list[AgentRecord]:
-        return await self._repository.list_agents(status=status)
+    async def list_agents(
+        self,
+        *,
+        status: str | None = "published",
+        category: str | None = None,
+        search: str | None = None,
+        capability: str | None = None,
+        offset: int = 0,
+        limit: int = 50,
+    ) -> tuple[list[AgentRecord], int]:
+        return await self._repository.list_agents(
+            status=status,
+            category=category,
+            search=search,
+            capability=capability,
+            offset=offset,
+            limit=limit,
+        )
+
+    async def get_published_agent(self, slug: str) -> tuple[AgentRecord, AgentVersionRecord]:
+        agent = await self.get_agent(slug)
+        versions = await self._repository.list_versions(agent.id, status="published")
+        if not versions:
+            raise AgentNotFoundError(f"published agent '{slug}' was not found")
+        return agent, versions[0]
+
+    async def list_published_versions(self, slug: str) -> list[AgentVersionRecord]:
+        agent = await self.get_agent(slug)
+        return await self._repository.list_versions(agent.id, status="published")
+
+    async def get_published_version(self, slug: str, version: str) -> AgentVersionRecord:
+        record = await self.get_version(slug, version)
+        if record.status != "published":
+            raise AgentVersionNotFoundError(
+                f"published version '{version}' was not found for agent '{slug}'"
+            )
+        return record
 
     async def list_versions(self, slug: str) -> list[AgentVersionRecord]:
         agent = await self._repository.get_by_slug(slug)

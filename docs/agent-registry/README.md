@@ -1,9 +1,11 @@
 # Agent Registry
 
-- [REG-01 — Domain Model and YAML Contracts](REG-01-domain-model.md)
-- [REG-02 — PostgreSQL Persistence](REG-02-persistence.md)
-- [REG-03 — Repository and Application Service](REG-03-application-service.md)
-- [REG-04 — YAML Registration](REG-04-yaml-registration.md)
-- [Agent Definition Reference](agent-definition-reference.md)
+| Increment | Scope | Document |
+|---|---|---|
+| REG-01 | Domain model and strict YAML contracts | [REG-01](REG-01-domain-model.md) |
+| REG-02 | PostgreSQL persistence and version models | [REG-02](REG-02-persistence.md) |
+| REG-03 | Repository and application service | [REG-03](REG-03-application-service.md) |
+| REG-04 | Import definitions from YAML files | [REG-04](REG-04-yaml-registration.md) |
+| REG-05 | Authenticated REST API and discovery | [REG-05](REG-05-rest-api-discovery.md) |
 
-REG-04 adds a repeatable YAML import command. It does not add REST endpoints, publication workflows, or agent execution.
+The YAML file is the authoring contract. Validated definitions are persisted as JSONB snapshots. Published versions are immutable and are the only versions exposed by discovery endpoints.
