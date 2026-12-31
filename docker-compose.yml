@@ -1,0 +1,27 @@
+services:
+  api:
+    build:
+      context: ./apps/api
+    container_name: agent-platform-api
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: Agent Platform API
+      APP_VERSION: 0.1.0
+      ENVIRONMENT: development
+      CORS_ORIGINS: '["http://localhost:5173"]'
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  portal:
+    build:
+      context: ./apps/portal
+    container_name: agent-platform-portal
+    ports:
+      - "5173:80"
+    depends_on:
+      api:
+        condition: service_healthy
