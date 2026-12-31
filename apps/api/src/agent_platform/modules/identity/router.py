@@ -1,19 +1,30 @@
 import secrets
 from uuid import UUID
 
-from fastapi import APIRouter, Header, HTTPException, status
+from agent_platform.core.database import get_db_session
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from agent_platform.modules.identity.dependencies import CurrentUser, SessionDep
 from agent_platform.modules.identity.models import ApiKey, User
+from agent_platform.modules.identity.permissions import require_permission
+from agent_platform.modules.identity.role_service import (
+    InvalidRoleError,
+    UserNotFoundError,
+    UserRoleService,
+)
 from agent_platform.modules.identity.schemas import (
     ApiKeyCreatedResponse,
     ApiKeyCreateRequest,
     ApiKeyResponse,
+    AssignRoleRequest,
     LoginRequest,
     RegisterRequest,
+    RoleResponse,
     TokenResponse,
     UserResponse,
+    UserRolesResponse,
 )
 from agent_platform.modules.identity.service import (
     authenticate,
@@ -80,3 +91,79 @@ async def verify_api_key(
     if not user:
         raise HTTPException(status_code=401, detail="Invalid API key")
     return {"user_id": str(user.id), "email": user.email, "display_name": user.display_name}
+
+
+@router.get(
+    "/users/{user_id}/roles",
+    response_model=UserRolesResponse,
+    dependencies=[Depends(require_permission("identity:roles:read"))],
+)
+async def get_user_roles_endpoint(
+    user_id: UUID,
+    session: AsyncSession = Depends(get_db_session),
+):
+    service = UserRoleService(session)
+    roles = await service.list_roles(user_id)
+
+    return UserRolesResponse(user_id=user_id, roles=roles)
+
+
+@router.post(
+    "/users/{user_id}/roles",
+    response_model=RoleResponse,
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(require_permission("identity:roles:assign"))],
+)
+async def assign_user_role(
+    user_id: UUID,
+    payload: AssignRoleRequest,
+    current_user: CurrentUser,
+    session: AsyncSession = Depends(get_db_session),
+):
+    service = UserRoleService(session)
+
+    try:
+        roles = await service.assign_role(
+            user_id=user_id,
+            role=payload.role,
+            assigned_by=current_user.id,
+        )
+    except InvalidRoleError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
+    except UserNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        ) from exc
+
+    return RoleResponse(
+        user_id=user_id,
+        role=payload.role,
+        roles=roles,
+    )
+
+
+@router.delete(
+    "/users/{user_id}/roles/{role}",
+    response_model=UserRolesResponse,
+    dependencies=[Depends(require_permission("identity:roles:revoke"))],
+)
+async def revoke_user_role(
+    user_id: UUID,
+    role: str,
+    session: AsyncSession = Depends(get_db_session),
+):
+    service = UserRoleService(session)
+
+    try:
+        roles = await service.revoke_role(user_id, role)
+    except InvalidRoleError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
+
+    return UserRolesResponse(user_id=user_id, roles=roles)

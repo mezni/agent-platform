@@ -47,3 +47,18 @@ class ApiKeyResponse(BaseModel):
     created_at: datetime
     last_used_at: datetime | None
     revoked_at: datetime | None
+
+
+class UserRolesResponse(BaseModel):
+    user_id: UUID
+    roles: list[str]
+
+
+class AssignRoleRequest(BaseModel):
+    role: str = Field(min_length=1, max_length=50)
+
+
+class RoleResponse(BaseModel):
+    user_id: UUID
+    role: str
+    roles: list[str]

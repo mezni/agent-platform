@@ -21,6 +21,7 @@ from agent_platform.modules.agent_registry.schemas import (
 )
 from agent_platform.modules.agent_registry.service import AgentRegistryService
 from agent_platform.modules.identity.dependencies import CurrentUser
+from agent_platform.modules.identity.permissions import require_permission
 
 router = APIRouter(prefix="/agents", tags=["Agent Registry"])
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
@@ -52,7 +53,10 @@ def _catalog_item(agent, version) -> AgentCatalogItem:
     )
 
 
-@router.get("", response_model=AgentListResponse)
+@router.get(
+    "",
+    dependencies=[Depends(require_permission("agent:discover"))],
+)
 async def discover_agents(
     user: CurrentUser,
     service: RegistryServiceDep,
@@ -81,7 +85,10 @@ async def discover_agents(
     return AgentListResponse(items=items, total=total, page=page, page_size=page_size)
 
 
-@router.get("/{slug}", response_model=AgentDetailResponse)
+@router.get(
+    "/{slug}",
+    dependencies=[Depends(require_permission("agent:read"))],
+)
 async def get_agent(
     slug: str,
     user: CurrentUser,
@@ -100,7 +107,10 @@ async def get_agent(
     )
 
 
-@router.get("/{slug}/versions", response_model=AgentVersionsResponse)
+@router.get(
+    "/{slug}/versions",
+    dependencies=[Depends(require_permission("agent:read"))],
+)
 async def list_agent_versions(
     slug: str,
     user: CurrentUser,
@@ -118,7 +128,10 @@ async def list_agent_versions(
     )
 
 
-@router.get("/{slug}/versions/{version}", response_model=AgentVersionResponse)
+@router.get(
+    "/{slug}/versions/{version}",
+    dependencies=[Depends(require_permission("agent:read"))],
+)
 async def get_agent_version(
     slug: str,
     version: str,
@@ -132,7 +145,10 @@ async def get_agent_version(
     return AgentVersionResponse.model_validate(record)
 
 
-@router.post("/{slug}/versions/{version}/publish", response_model=AgentVersionResponse)
+@router.post(
+    "/{slug}/versions/{version}/publish",
+    dependencies=[Depends(require_permission("agent:publish"))],
+)
 async def publish_agent_version(
     slug: str,
     version: str,
@@ -148,7 +164,10 @@ async def publish_agent_version(
     return AgentVersionResponse.model_validate(record)
 
 
-@router.post("/{slug}/deprecate", response_model=AgentLifecycleResponse)
+@router.post(
+    "/{slug}/deprecate",
+    dependencies=[Depends(require_permission("agent:deprecate"))],
+)
 async def deprecate_agent(
     slug: str,
     user: CurrentUser,
@@ -163,7 +182,10 @@ async def deprecate_agent(
     return AgentLifecycleResponse(slug=agent.slug, status=agent.status)
 
 
-@router.post("/{slug}/archive", response_model=AgentLifecycleResponse)
+@router.post(
+    "/{slug}/archive",
+    dependencies=[Depends(require_permission("agent:archive"))],
+)
 async def archive_agent(
     slug: str,
     user: CurrentUser,

@@ -8,6 +8,38 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from agent_platform.infrastructure.database.base import Base
 
 
+class UserRole(Base):
+    __tablename__ = "user_roles"
+
+    user_id: Mapped[UUID] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+
+    role: Mapped[str] = mapped_column(
+        String(50),
+        primary_key=True,
+    )
+
+    assigned_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    assigned_by: Mapped[UUID | None] = mapped_column(
+        PGUUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    user: Mapped["User"] = relationship(
+        back_populates="roles",
+        foreign_keys=[user_id],
+    )
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -18,6 +50,12 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     credential: Mapped["UserCredential"] = relationship(back_populates="user", uselist=False)
     api_keys: Mapped[list["ApiKey"]] = relationship(back_populates="user")
+
+    roles: Mapped[list["UserRole"]] = relationship(
+        back_populates="user",
+        foreign_keys="UserRole.user_id",
+        cascade="all, delete-orphan",
+    )
 
 
 class UserCredential(Base):

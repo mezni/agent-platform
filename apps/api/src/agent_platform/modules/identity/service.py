@@ -5,7 +5,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from agent_platform.modules.identity.models import ApiKey, User, UserCredential
+from agent_platform.modules.identity.models import ApiKey, User, UserCredential, UserRole
 from agent_platform.modules.identity.security import (
     create_access_token,
     generate_api_key,
@@ -24,6 +24,13 @@ async def register(
     user = User(email=normalized, display_name=display_name.strip())
     user.credential = UserCredential(password_hash=hash_password(password))
     session.add(user)
+    session.add(
+        UserRole(
+            user_id=user.id,
+            role="developer",
+            assigned_by=None,
+        )
+    )
     await session.commit()
     await session.refresh(user)
     return user, create_access_token(user.id)
