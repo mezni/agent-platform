@@ -20,6 +20,9 @@ from agent_platform.modules.agent_registry.schemas import (
     AgentVersionsResponse,
 )
 from agent_platform.modules.agent_registry.service import AgentRegistryService
+from agent_platform.modules.audit.enums import AuditEventCategory, AuditEventOutcome, AuditEventType
+from agent_platform.modules.audit.event import AuditEvent
+from agent_platform.modules.audit.repository import AuditRepository
 from agent_platform.modules.identity.dependencies import CurrentUser
 from agent_platform.modules.identity.permissions import require_permission
 
@@ -154,6 +157,7 @@ async def publish_agent_version(
     version: str,
     user: CurrentUser,
     service: RegistryServiceDep,
+    session: SessionDep,
 ) -> AgentVersionResponse:
     try:
         record = await service.publish_version(slug, version, published_by=user.id)
@@ -161,6 +165,18 @@ async def publish_agent_version(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except InvalidAgentLifecycleTransitionError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+    await AuditRepository(session).add(
+        AuditEvent(
+            event_type=AuditEventType.AGENT_VERSION_PUBLISHED,
+            category=AuditEventCategory.AGENT_REGISTRY,
+            outcome=AuditEventOutcome.SUCCESS,
+            actor_id=user.id,
+            resource_type="agent",
+            resource_id=slug,
+            metadata={"version": version},
+        )
+    )
+    await session.commit()
     return AgentVersionResponse.model_validate(record)
 
 
@@ -172,6 +188,7 @@ async def deprecate_agent(
     slug: str,
     user: CurrentUser,
     service: RegistryServiceDep,
+    session: SessionDep,
 ) -> AgentLifecycleResponse:
     try:
         agent = await service.deprecate_agent(slug)
@@ -179,6 +196,17 @@ async def deprecate_agent(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except InvalidAgentLifecycleTransitionError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+    await AuditRepository(session).add(
+        AuditEvent(
+            event_type=AuditEventType.AGENT_DEPRECATED,
+            category=AuditEventCategory.AGENT_REGISTRY,
+            outcome=AuditEventOutcome.SUCCESS,
+            actor_id=user.id,
+            resource_type="agent",
+            resource_id=slug,
+        )
+    )
+    await session.commit()
     return AgentLifecycleResponse(slug=agent.slug, status=agent.status)
 
 
@@ -190,6 +218,7 @@ async def archive_agent(
     slug: str,
     user: CurrentUser,
     service: RegistryServiceDep,
+    session: SessionDep,
 ) -> AgentLifecycleResponse:
     try:
         agent = await service.archive_agent(slug)
@@ -197,4 +226,15 @@ async def archive_agent(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except InvalidAgentLifecycleTransitionError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+    await AuditRepository(session).add(
+        AuditEvent(
+            event_type=AuditEventType.AGENT_ARCHIVED,
+            category=AuditEventCategory.AGENT_REGISTRY,
+            outcome=AuditEventOutcome.SUCCESS,
+            actor_id=user.id,
+            resource_type="agent",
+            resource_id=slug,
+        )
+    )
+    await session.commit()
     return AgentLifecycleResponse(slug=agent.slug, status=agent.status)

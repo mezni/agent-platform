@@ -21,3 +21,10 @@ See [Agent Registry documentation](agent-registry/README.md).
 - [Audit event persistence](security/audit-events.md)
 
 - [Repository review — 2026-12-31](review/2026-12-31-code-review.md)
+
+## New delivery
+
+- [REG-08 and REG-09 delivery guide](REG-08-REG-09-delivery.md)
+- [Audit foundation](audit/REG-08-implementation.md)
+- [Execution architecture](execution/REG-09-architecture.md)
+- [Execution API](execution/REG-09-api.md)

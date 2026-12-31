@@ -32,3 +32,10 @@ class AuditEventResponse(BaseModel):
         validation_alias="event_metadata",
         serialization_alias="metadata",
     )
+
+
+class AuditEventListResponse(BaseModel):
+    items: list[AuditEventResponse]
+    total: int
+    offset: int
+    limit: int

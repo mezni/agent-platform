@@ -4,6 +4,9 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy import select
 
+from agent_platform.modules.audit.enums import AuditEventCategory, AuditEventOutcome, AuditEventType
+from agent_platform.modules.audit.event import AuditEvent
+from agent_platform.modules.audit.repository import AuditRepository
 from agent_platform.modules.identity.dependencies import CurrentUser, SessionDep
 from agent_platform.modules.identity.models import ApiKey, User
 from agent_platform.modules.identity.permissions import require_permission
@@ -16,8 +19,8 @@ from agent_platform.modules.identity.role_service import (
 )
 from agent_platform.modules.identity.roles import Permission
 from agent_platform.modules.identity.schemas import (
-    ApiKeyCreateRequest,
     ApiKeyCreatedResponse,
+    ApiKeyCreateRequest,
     ApiKeyResponse,
     AssignRoleRequest,
     LoginRequest,
@@ -42,12 +45,34 @@ router = APIRouter(prefix="/identity", tags=["Identity"])
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
 async def register_user(payload: RegisterRequest, session: SessionDep) -> TokenResponse:
     user, token = await register(session, payload.email, payload.display_name, payload.password)
+    await AuditRepository(session).add(
+        AuditEvent(
+            event_type=AuditEventType.USER_REGISTERED,
+            category=AuditEventCategory.IDENTITY,
+            outcome=AuditEventOutcome.SUCCESS,
+            actor_id=user.id,
+            resource_type="user",
+            resource_id=str(user.id),
+        )
+    )
+    await session.commit()
     return TokenResponse(access_token=token, user=user)
 
 
 @router.post("/login", response_model=TokenResponse)
 async def login(payload: LoginRequest, session: SessionDep) -> TokenResponse:
     user, token = await authenticate(session, payload.email, payload.password)
+    await AuditRepository(session).add(
+        AuditEvent(
+            event_type=AuditEventType.USER_LOGIN,
+            category=AuditEventCategory.IDENTITY,
+            outcome=AuditEventOutcome.SUCCESS,
+            actor_id=user.id,
+            resource_type="user",
+            resource_id=str(user.id),
+        )
+    )
+    await session.commit()
     return TokenResponse(access_token=token, user=user)
 
 
@@ -125,6 +150,18 @@ async def assign_user_role(
             assigned_by=current_user.id,
         )
         await session.commit()
+        await AuditRepository(session).add(
+            AuditEvent(
+                event_type=AuditEventType.USER_ROLE_ASSIGNED,
+                category=AuditEventCategory.IDENTITY,
+                outcome=AuditEventOutcome.SUCCESS,
+                actor_id=current_user.id,
+                resource_type="user",
+                resource_id=str(user_id),
+                metadata={"role": payload.role},
+            )
+        )
+        await session.commit()
     except InvalidRoleError as exc:
         await session.rollback()
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -142,10 +179,23 @@ async def assign_user_role(
 async def revoke_user_role(
     user_id: UUID,
     role: str,
+    current_user: CurrentUser,
     session: SessionDep,
 ) -> UserRolesResponse:
     try:
         roles = await RoleService(session).revoke_role(user_id, role)
+        await session.commit()
+        await AuditRepository(session).add(
+            AuditEvent(
+                event_type=AuditEventType.USER_ROLE_REVOKED,
+                category=AuditEventCategory.IDENTITY,
+                outcome=AuditEventOutcome.SUCCESS,
+                actor_id=current_user.id,
+                resource_type="user",
+                resource_id=str(user_id),
+                metadata={"role": role},
+            )
+        )
         await session.commit()
     except InvalidRoleError as exc:
         await session.rollback()

@@ -9,6 +9,8 @@ from agent_platform.infrastructure.database.session import dispose_engine
 from agent_platform.modules.agent_registry.router import (
     router as agent_registry_router,
 )
+from agent_platform.modules.audit.router import router as audit_router
+from agent_platform.modules.execution.router import router as execution_router
 from agent_platform.modules.identity.router import router as identity_router
 from agent_platform.settings import get_settings
 
@@ -49,3 +51,5 @@ async def health() -> dict[str, str]:
 
 app.include_router(identity_router, prefix="/api/v1")
 app.include_router(agent_registry_router, prefix="/api/v1")
+app.include_router(audit_router, prefix="/api/v1")
+app.include_router(execution_router, prefix="/api/v1")

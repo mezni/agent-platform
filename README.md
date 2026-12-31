@@ -125,4 +125,8 @@ adds publish, deprecate, and archive lifecycle operations. See
 
 The API enforces current database-backed roles on protected Agent Registry and Identity operations. New users receive the `developer` role. See [RBAC overview](docs/security/rbac-overview.md) and [role management](docs/security/role-management.md).
 
-The audit module currently provides an immutable event domain model and PostgreSQL persistence/repository. Automatic event emission and an audit read API are not yet wired; see [audit event persistence](docs/security/audit-events.md).
+REG-08 adds audit event persistence, metadata redaction, an audit query API, and event emission for identity, registry lifecycle and execution operations. REG-09 adds persisted execution lifecycle and trace APIs with a deterministic demo runtime. See [REG-08 and REG-09 delivery guide](docs/REG-08-REG-09-delivery.md).
+
+## Agent execution foundation (REG-09)
+
+Start an execution of a published agent with `POST /api/v1/executions` (requires `agent:execute`), list your own executions with `GET /api/v1/executions`, and retrieve the execution plus trace with `GET /api/v1/executions/{execution_id}`. The current `DemoRuntime` is deterministic and does not execute the Python entrypoint in an agent definition.

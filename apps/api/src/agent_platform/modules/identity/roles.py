@@ -14,6 +14,7 @@ class Permission(StrEnum):
     AGENT_PUBLISH = "agent:publish"
     AGENT_DEPRECATE = "agent:deprecate"
     AGENT_ARCHIVE = "agent:archive"
+    AGENT_EXECUTE = "agent:execute"
 
     IDENTITY_ROLES_READ = "identity:roles:read"
     IDENTITY_ROLES_ASSIGN = "identity:roles:assign"
@@ -27,12 +28,14 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
         {
             Permission.AGENT_DISCOVER,
             Permission.AGENT_READ,
+            Permission.AGENT_EXECUTE,
         }
     ),
     Role.AGENT_PUBLISHER: frozenset(
         {
             Permission.AGENT_DISCOVER,
             Permission.AGENT_READ,
+            Permission.AGENT_EXECUTE,
             Permission.AGENT_PUBLISH,
             Permission.AGENT_DEPRECATE,
         }
@@ -41,6 +44,7 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
         {
             Permission.AGENT_DISCOVER,
             Permission.AGENT_READ,
+            Permission.AGENT_EXECUTE,
             Permission.AGENT_PUBLISH,
             Permission.AGENT_DEPRECATE,
             Permission.AGENT_ARCHIVE,

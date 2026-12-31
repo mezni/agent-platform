@@ -43,9 +43,7 @@ class RoleService:
 
     async def _list_roles_unchecked(self, user_id: UUID) -> list[str]:
         result = await self.session.scalars(
-            select(UserRole.role)
-            .where(UserRole.user_id == user_id)
-            .order_by(UserRole.role)
+            select(UserRole.role).where(UserRole.user_id == user_id).order_by(UserRole.role)
         )
         return list(result.all())
 
@@ -71,9 +69,7 @@ class RoleService:
 
         existing = await self.session.get(UserRole, (user_id, role))
         if existing is None:
-            self.session.add(
-                UserRole(user_id=user_id, role=role, assigned_by=assigned_by)
-            )
+            self.session.add(UserRole(user_id=user_id, role=role, assigned_by=assigned_by))
             await self.session.flush()
 
         return await self._list_roles_unchecked(user_id)
@@ -88,9 +84,7 @@ class RoleService:
 
         existing = await self.session.get(UserRole, (user_id, role))
         if existing is None:
-            raise RoleNotAssignedError(
-                f"Role '{role}' is not assigned to this user"
-            )
+            raise RoleNotAssignedError(f"Role '{role}' is not assigned to this user")
 
         if role == Role.PLATFORM_ADMIN.value:
             await self._ensure_another_active_platform_admin(user_id)
@@ -103,9 +97,7 @@ class RoleService:
         # PostgreSQL transaction-scoped advisory lock. Other dialects are useful
         # for isolated unit tests, but production is PostgreSQL.
         if self.session.bind is not None and self.session.bind.dialect.name == "postgresql":
-            await self.session.execute(
-                select(func.pg_advisory_xact_lock(self._ADMIN_ROLE_LOCK_ID))
-            )
+            await self.session.execute(select(func.pg_advisory_xact_lock(self._ADMIN_ROLE_LOCK_ID)))
 
     async def _ensure_another_active_platform_admin(self, excluded_user_id: UUID) -> None:
         count = await self.session.scalar(
@@ -119,9 +111,7 @@ class RoleService:
             )
         )
         if not count:
-            raise LastPlatformAdminError(
-                "Cannot revoke the last active platform administrator"
-            )
+            raise LastPlatformAdminError("Cannot revoke the last active platform administrator")
 
     @staticmethod
     def _validate_role(role: str) -> None:

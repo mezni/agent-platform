@@ -22,16 +22,12 @@ def has_permission(roles: Iterable[str], required_permission: Permission) -> boo
     return required_permission in get_user_permissions(roles)
 
 
-def has_all_permissions(
-    roles: Iterable[str], required_permissions: Iterable[Permission]
-) -> bool:
+def has_all_permissions(roles: Iterable[str], required_permissions: Iterable[Permission]) -> bool:
     permissions = get_user_permissions(roles)
     return all(permission in permissions for permission in required_permissions)
 
 
-def has_any_permission(
-    roles: Iterable[str], required_permissions: Iterable[Permission]
-) -> bool:
+def has_any_permission(roles: Iterable[str], required_permissions: Iterable[Permission]) -> bool:
     permissions = get_user_permissions(roles)
     return any(permission in permissions for permission in required_permissions)
 
@@ -44,7 +40,6 @@ def require_permission(permission: Permission | str) -> Callable[..., None]:
     # database engine during unit-test collection and non-HTTP use.
     from typing import Annotated
 
-    from fastapi import Depends
     from sqlalchemy.ext.asyncio import AsyncSession
 
     from agent_platform.infrastructure.database.session import get_session
@@ -55,9 +50,7 @@ def require_permission(permission: Permission | str) -> Callable[..., None]:
         user: Annotated[User, Depends(current_user)],
         session: Annotated[AsyncSession, Depends(get_session)],
     ) -> None:
-        result = await session.scalars(
-            select(UserRole.role).where(UserRole.user_id == user.id)
-        )
+        result = await session.scalars(select(UserRole.role).where(UserRole.user_id == user.id))
         if not has_permission(list(result.all()), required):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

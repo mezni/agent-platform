@@ -1,5 +1,3 @@
-import pytest
-
 from agent_platform.modules.identity.permissions import (
     get_user_permissions,
     has_all_permissions,
@@ -79,3 +77,10 @@ def test_has_any_permission():
         ],
     )
 
+
+def test_developer_can_execute_agents():
+    assert has_permission([Role.DEVELOPER.value], Permission.AGENT_EXECUTE)
+
+
+def test_auditor_cannot_execute_agents():
+    assert not has_permission([Role.AUDITOR.value], Permission.AGENT_EXECUTE)
