@@ -10,3 +10,5 @@
 ## Agent Registry
 
 See [Agent Registry documentation](agent-registry/README.md).
+
+- [Agent Registry — domain and persistence increments](agent-registry/README.md)

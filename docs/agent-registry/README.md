@@ -1,15 +1,9 @@
 # Agent Registry
 
-- [REG-01 — Domain Model and YAML Contracts](REG-01-domain-model.md)
-- [Agent Definition Reference](agent-definition-reference.md)
+The Agent Registry owns the platform catalogue and version history of declarative agents.
 
-## Increment plan
+- [REG-01 — Domain model and YAML contracts](REG-01-domain-model.md)
+- [REG-02 — PostgreSQL persistence and migration](REG-02-persistence.md)
+- [Agent definition reference](agent-definition-reference.md)
 
-1. REG-01: domain model and Pydantic/YAML contracts.
-2. REG-02: PostgreSQL models and Alembic migration.
-3. REG-03: repository and Registry application service.
-4. REG-04: registration/import workflow for YAML definitions.
-5. REG-05: REST discovery and detail endpoints.
-6. REG-06: immutable versions and lifecycle transitions.
-7. REG-07: Portal catalog and details.
-8. REG-08: MCP discovery integration.
+The developer-facing definition is YAML (`agent.yaml`). The API and persistence representation is validated Pydantic data serialized to PostgreSQL JSONB.
