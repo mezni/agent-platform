@@ -26,11 +26,27 @@ services:
       APP_VERSION: ${APP_VERSION:-0.1.0}
       ENVIRONMENT: ${ENVIRONMENT:-development}
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-agent_platform}:${POSTGRES_PASSWORD:-agent_platform_dev}@postgres:5432/${POSTGRES_DB:-agent_platform}
+      JWT_SECRET: ${JWT_SECRET:-development-only-change-this-jwt-secret-32chars}
+      API_KEY_PEPPER: ${API_KEY_PEPPER:-development-only-change-this-api-key-pepper}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-development-internal-secret-change-me}
+      ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-30}
     ports:
       - "8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
+
+  mcp-gateway:
+    build:
+      context: apps/mcp-gateway
+    container_name: agent-platform-mcp-gateway
+    environment:
+      AGENT_PLATFORM_API_URL: http://api:8000
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-development-internal-secret-change-me}
+    ports:
+      - "8001:8001"
+    depends_on:
+      - api
 
   portal:
     build:

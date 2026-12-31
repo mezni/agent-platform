@@ -8,6 +8,7 @@ Enterprise platform for defining, publishing, executing and monitoring enterpris
 - Data: PostgreSQL 16, SQLAlchemy 2 async, Alembic
 - Python dependency management: uv
 - Portal: React 19, TypeScript, Vite, Lucide
+- MCP: Python MCP SDK, Streamable HTTP
 - Containers: Docker Compose
 
 ## Prerequisites
@@ -46,6 +47,23 @@ uv run --project apps/api uvicorn agent_platform.main:app --reload --app-dir app
 - API: http://localhost:8000
 - Health: http://localhost:8000/health
 - Swagger: http://localhost:8000/docs
+
+## Run MCP Gateway
+
+```bash
+uv run --project apps/mcp-gateway uvicorn agent_platform_mcp.server:app --reload --app-dir apps/mcp-gateway/src --port 8001
+```
+
+MCP endpoint: http://localhost:8001/mcp
+
+## Identity demo
+
+1. Open the portal and create a local account.
+2. Generate a personal API key from the API keys page.
+3. Configure VS Code using [`docs/identity/vscode-integration.md`](docs/identity/vscode-integration.md).
+4. Invoke `list_agents` from the Agent Platform MCP server.
+
+The API and gateway must use the same `INTERNAL_SERVICE_SECRET`. Replace all development secrets before sharing the environment.
 
 ## Run portal
 

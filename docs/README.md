@@ -4,3 +4,5 @@
 - [Database foundation](database.md)
 - [Development guide](development.md)
 - [Testing](testing.md)
+- [Identity and API keys](identity/authentication.md)
+- [VS Code MCP integration](identity/vscode-integration.md)

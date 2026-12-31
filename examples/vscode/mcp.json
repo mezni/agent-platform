@@ -1,0 +1,19 @@
+{
+  "servers": {
+    "agent-platform": {
+      "type": "http",
+      "url": "http://localhost:8001/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:agentPlatformToken}"
+      }
+    }
+  },
+  "inputs": [
+    {
+      "id": "agentPlatformToken",
+      "type": "promptString",
+      "description": "Agent Platform personal API key",
+      "password": true
+    }
+  ]
+}

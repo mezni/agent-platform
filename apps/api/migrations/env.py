@@ -5,10 +5,10 @@ from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from agent_platform.infrastructure.database.base import Base
-from agent_platform.settings import get_settings
 
-# Import future model modules here so Alembic can discover their metadata.
-# Example: from agent_platform.modules.identity import models as identity_models  # noqa: F401
+# Import model modules so Alembic can discover their metadata.
+from agent_platform.modules.identity import models as identity_models  # noqa: F401
+from agent_platform.settings import get_settings
 
 config = context.config
 settings = get_settings()
