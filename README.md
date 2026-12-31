@@ -99,3 +99,13 @@ REG-01 introduces the YAML agent-definition contract and Pydantic validation. RE
 ## Agent Registry — REG-03
 
 REG-03 adds the application service and repository queries for registering agents, adding immutable version snapshots, and retrieving catalogue entries. See `docs/agent-registry/REG-03-application-service.md`.
+
+## Import agent definitions (REG-04)
+
+After PostgreSQL is running and Alembic migrations are applied, import the YAML definitions under `agents/`:
+
+```bash
+uv run --project apps/api python -m agent_platform.modules.agent_registry.application.import_yaml
+```
+
+See [REG-04 documentation](docs/agent-registry/REG-04-yaml-registration.md) for import and idempotency rules.
