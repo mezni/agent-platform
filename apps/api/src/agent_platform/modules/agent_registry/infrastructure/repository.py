@@ -21,6 +21,10 @@ class SqlAlchemyAgentRegistryRepository:
         result = await self._session.execute(select(AgentRecord).where(AgentRecord.slug == slug))
         return result.scalar_one_or_none()
 
+    async def get_by_id(self, agent_id: UUID) -> AgentRecord | None:
+        result = await self._session.execute(select(AgentRecord).where(AgentRecord.id == agent_id))
+        return result.scalar_one_or_none()
+
     async def get_version(self, agent_id: UUID, version: str) -> AgentVersionRecord | None:
         statement = select(AgentVersionRecord).where(
             AgentVersionRecord.agent_id == agent_id,
@@ -28,6 +32,15 @@ class SqlAlchemyAgentRegistryRepository:
         )
         result = await self._session.execute(statement)
         return result.scalar_one_or_none()
+
+    async def list_versions(self, agent_id: UUID) -> list[AgentVersionRecord]:
+        statement = (
+            select(AgentVersionRecord)
+            .where(AgentVersionRecord.agent_id == agent_id)
+            .order_by(AgentVersionRecord.created_at.desc(), AgentVersionRecord.version.desc())
+        )
+        result = await self._session.execute(statement)
+        return list(result.scalars().all())
 
     async def list_agents(self, *, status: str | None = None) -> list[AgentRecord]:
         statement = select(AgentRecord).order_by(AgentRecord.slug)

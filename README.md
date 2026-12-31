@@ -95,3 +95,7 @@ See [`docs/README.md`](docs/README.md).
 ## Agent Registry
 
 REG-01 introduces the YAML agent-definition contract and Pydantic validation. REG-02 adds PostgreSQL persistence for agents and immutable version snapshots. See [docs/agent-registry](docs/agent-registry/README.md) and the example at [agents/code-review/agent.yaml](agents/code-review/agent.yaml).
+
+## Agent Registry — REG-03
+
+REG-03 adds the application service and repository queries for registering agents, adding immutable version snapshots, and retrieving catalogue entries. See `docs/agent-registry/REG-03-application-service.md`.
