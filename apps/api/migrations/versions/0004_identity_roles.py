@@ -14,32 +14,44 @@ branch_labels = None
 depends_on = None
 
 
+from sqlalchemy.dialects import postgresql
+
+
 def upgrade() -> None:
     op.create_table(
         "user_roles",
         sa.Column(
             "user_id",
-            sa.Uuid(),
-            sa.ForeignKey("users.id", ondelete="CASCADE"),
-            primary_key=True,
+            postgresql.UUID(as_uuid=True),
+            nullable=False,
         ),
         sa.Column(
             "role",
             sa.String(length=50),
-            primary_key=True,
+            nullable=False,
         ),
         sa.Column(
             "assigned_at",
             sa.DateTime(timezone=True),
-            nullable=False,
             server_default=sa.func.now(),
+            nullable=False,
         ),
         sa.Column(
             "assigned_by",
-            sa.Uuid(),
-            sa.ForeignKey("users.id", ondelete="SET NULL"),
+            postgresql.UUID(as_uuid=True),
             nullable=True,
         ),
+        sa.ForeignKeyConstraint(
+            ["user_id"],
+            ["users.id"],
+            ondelete="CASCADE",
+        ),
+        sa.ForeignKeyConstraint(
+            ["assigned_by"],
+            ["users.id"],
+            ondelete="SET NULL",
+        ),
+        sa.PrimaryKeyConstraint("user_id", "role"),
     )
 
 
