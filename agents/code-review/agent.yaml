@@ -1,0 +1,61 @@
+schema_version: "1.0"
+id: code-review
+name: Code Review Agent
+description: >-
+  Reviews source code for correctness, maintainability, security weaknesses,
+  and adherence to engineering standards.
+version: 1.0.0
+category: software-engineering
+status: draft
+
+metadata:
+  owner: platform-team
+  team: engineering-enablement
+  tags:
+    - code
+    - review
+    - quality
+  documentation: docs/agents/code-review.md
+
+capabilities:
+  - code-review
+  - security-analysis
+  - best-practices
+
+runtime:
+  type: python
+  entrypoint: agent:CodeReviewAgent
+  python_version: "3.12"
+
+input_schema:
+  type: object
+  properties:
+    code:
+      type: string
+      description: Source code to review.
+    language:
+      type: string
+      description: Programming language of the source code.
+  required:
+    - code
+    - language
+  additionalProperties: false
+
+output_schema:
+  type: object
+  properties:
+    findings:
+      type: array
+      items:
+        type: object
+  required:
+    - findings
+  additionalProperties: false
+
+permissions:
+  required:
+    - agent:invoke
+  sensitive: false
+
+hooks: []
+knowledge: []

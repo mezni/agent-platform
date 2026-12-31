@@ -91,3 +91,7 @@ docker compose up --build
 ## Documentation
 
 See [`docs/README.md`](docs/README.md).
+
+## Agent Registry
+
+The first Registry increment introduces the YAML agent-definition contract and Pydantic validation. See [docs/agent-registry](docs/agent-registry/README.md) and the example at [agents/code-review/agent.yaml](agents/code-review/agent.yaml).
